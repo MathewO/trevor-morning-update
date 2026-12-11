@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "date": "2026-12-11",
-  "checked_at": "2026-12-11T02:37:31+00:00",
+  "checked_at": "2026-12-11T18:48:05+00:00",
   "timezone": "Europe/London",
   "ok": false,
   "status": "partial_error",
@@ -12,7 +12,7 @@
     {
       "schema_version": 1,
       "date": "2026-12-11",
-      "checked_at": "2026-12-11T02:37:08+00:00",
+      "checked_at": "2026-12-11T18:47:45+00:00",
       "timezone": "Europe/London",
       "ok": false,
       "status": "error",
@@ -21,7 +21,7 @@
       "duration_minutes": 30,
       "available_start_times": [],
       "available_start_count": null,
-      "message": "Trevor · Fri 11 Dec\nCouldn't verify availability. Please check Booksy.\nAI Checked @ 02:37 UK time",
+      "message": "Trevor · Fri 11 Dec\nCouldn't verify availability. Please check Booksy.\nAI Checked @ 18:47 UK time",
       "source_url": "https://booksy.com/en-gb/6035_savills-barbers_barber_1419956_sheffield",
       "note": "Public bookable start times, not a count of confirmed bookings. Breaks and blocked time are not distinguishable.",
       "detail": "TimeoutError"
@@ -29,7 +29,7 @@
     {
       "schema_version": 1,
       "date": "2026-12-12",
-      "checked_at": "2026-12-11T02:37:31+00:00",
+      "checked_at": "2026-12-11T18:48:05+00:00",
       "timezone": "Europe/London",
       "ok": true,
       "status": "available",
@@ -37,17 +37,16 @@
       "service": "Hair Cut",
       "duration_minutes": 30,
       "available_start_times": [
-        "15:30",
         "16:00"
       ],
-      "available_start_count": 2,
-      "message": "Trevor · Sat 12 Dec\n2 × 30-minute haircut slots available: 15:30, 16:00.\nAI Checked @ 02:37 UK time",
+      "available_start_count": 1,
+      "message": "Trevor · Sat 12 Dec\n1 × 30-minute haircut slot available: 16:00.\nAI Checked @ 18:48 UK time",
       "source_url": "https://booksy.com/en-gb/6035_savills-barbers_barber_1419956_sheffield",
       "note": "Public bookable start times, not a count of confirmed bookings. Breaks and blocked time are not distinguishable.",
       "detail": "Selected Trevor and verified date and 30-minute Hair Cut service."
     }
   ],
-  "message": "Trevor · Today & Tomorrow\n\nToday · Fri 11 Dec\nCouldn't verify availability. Please check Booksy.\n\nTomorrow · Sat 12 Dec\n2 × 30-minute haircut slots available: 15:30, 16:00.\n\nAI Checked @ 02:37 UK time",
+  "message": "Trevor · Today & Tomorrow\n\nToday · Fri 11 Dec\nCouldn't verify availability. Please check Booksy.\n\nTomorrow · Sat 12 Dec\n1 × 30-minute haircut slot available: 16:00.\n\nAI Checked @ 18:48 UK time",
   "source_url": "https://booksy.com/en-gb/6035_savills-barbers_barber_1419956_sheffield",
   "note": "Public bookable start times, not a count of confirmed bookings. Breaks and blocked time are not distinguishable."
 }
