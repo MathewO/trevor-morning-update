@@ -251,7 +251,15 @@ def check_day(target, diagnostics):
     if target.weekday() not in WORKDAYS:
         return build_result(target, datetime.now(LONDON), "day_off")
     try:
-        times, detail = check(target, diagnostics / target.isoformat())
+        try:
+            times, detail = check(target, diagnostics / target.isoformat())
+        except Exception as exc:
+            # Playwright defines its own TimeoutError and is imported only on runners.
+            if not isinstance(exc, TimeoutError) and type(exc).__name__ != "TimeoutError":
+                raise
+            print(f"Timeout on {target}, retrying once in a fresh browser")
+            time.sleep(5)
+            times, detail = check(target, diagnostics / target.isoformat())
         return build_result(target, datetime.now(LONDON), "available" if times else "no_online_availability", times, detail)
     except Exception as exc:
         # A failed day must not erase the other day or borrow its times.

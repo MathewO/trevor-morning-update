@@ -113,8 +113,17 @@ class SafetyTests(unittest.TestCase):
         self.assertIn("Today · Fri 30 Oct\n1 × 30-minute haircut slot available: 17:30.", feed["message"])
         self.assertIn("Tomorrow · Sat 31 Oct\n2 × 30-minute haircut slots available: 11:30, 14:00.", feed["message"])
 
+    @patch("checker.time.sleep")
+    def test_timeout_recovers(self, sleep):
+        with patch("checker.check", side_effect=[TimeoutError(), (["17:30"], "verified")]) as read:
+            result = check_day(self.day, Path("diagnostics"))
+        self.assertEqual(read.call_count, 2)
+        self.assertEqual(result["available_start_times"], ["17:30"])
+        sleep.assert_called_once_with(5)
+
+    @patch("checker.time.sleep", new=lambda seconds: None)
     def test_tomorrow_failure_keeps_today_but_marks_feed_incomplete(self):
-        with patch("checker.check", side_effect=[(["17:30"], "verified"), TimeoutError("test timeout")]):
+        with patch("checker.check", side_effect=[(["17:30"], "verified"), TimeoutError(), TimeoutError("test timeout")]):
             days = [check_day(self.day + timedelta(days=i), Path("diagnostics")) for i in range(2)]
         feed = build_feed(self.day, self.now, days)
         self.assertFalse(feed["ok"])
