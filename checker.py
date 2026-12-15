@@ -245,6 +245,8 @@ def check(target, diagnostics):
                         raise
                     # Reopen the public widget without choosing a booking.
                     page.reload(wait_until="domcontentloaded", timeout=60000)
+                    page.wait_for_load_state("load")
+                    time.sleep(4)  # Let the booking controls initialise after reload.
                     page.get_by_role("button", name="Book Hair Cut", exact=True).click()
                     widget.wait_for(state="visible")
             else:
