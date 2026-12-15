@@ -18,6 +18,20 @@ GitHub is scheduled to run the checker **every 15 minutes, all day Tuesday–Sat
 
 Run the existing Shortcut whenever you want to see the latest saved result. It automatically displays both days as long as **Show Notification uses the `message` Dictionary Value**. No GitHub token or extra hosting is needed. The cloud checks do not trigger phone notifications themselves; keep the morning phone automation and use the Shortcut manually during the day. For a longer result, expand the notification or use **Show Result** in a separate manual shortcut.
 
+## Cloud backup
+
+The checker and its backup both run in GitHub Actions. No personal computer needs to be on. Both depend on GitHub and on Booksy allowing the public lookup. Keep the phone's freshness check enabled.
+
+**Cloud availability backup** queues the next timer before deciding whether the feed needs refreshing. GitHub holds the job without occupying a runner. Each wake checks the UK date, the last result and recent update runs. The backup skips active or recent runs. It waits at least an hour after an access refusal before requesting another refresh. The ordinary schedule and manual runs are separate.
+
+The repository environments use wait timers of 15 minutes for trevor-15m and 720 minutes for trevor-12h. The longer wait covers most of Sunday and Monday. A separate schedule checks every four hours for a missing timer, subject to GitHub's scheduling delays. If a configured wait vanishes, the timer stops before queuing another job.
+
+To check the timer, open **Actions → Cloud availability backup**. One waiting job is normal. To restart a stopped timer, run the workflow with the default **start** option. To pause all automated updates, disable both **Cloud availability backup** and **Update Trevor availability**, then cancel outstanding runs.
+
+## Check another date
+
+Use **Actions → Check a specific date → Run workflow** and enter a UK calendar date as YYYY-MM-DD. The run summary shows the result. This read-only lookup leaves the iPhone feed unchanged.
+
 ## First iPhone test (latest iOS)
 
 Create a normal shortcut named **Trevor's day** with these actions:
