@@ -222,10 +222,33 @@ def check(target, diagnostics):
             if initial["empty"]:
                 # No preference has no slots: no barber offers this service today.
                 return [], "No-preference search also returned no availability."
-            frame.get_by_test_id("change-staffer-button").click()
-            frame.get_by_text("Choose Staffer", exact=True).wait_for(state="visible")
-            frame.get_by_text("Trevor", exact=True).click()
-            frame.get_by_text("Choose Staffer", exact=True).wait_for(state="hidden")
+            chooser = frame.get_by_text("Choose Staffer", exact=True)
+            for offset in range(8):
+                if offset:
+                    # A greyed-out barber may be busy only at the preselected time.
+                    # Pick the staff filter on another day, then restore the target.
+                    alternate = target + timedelta(days=offset)
+                    if alternate.weekday() not in WORKDAYS:
+                        continue
+                    other = select_date(frame, alternate)
+                    validate_snapshot(other, alternate, require_staff=False)
+                    if other["empty"]:
+                        continue
+                frame.get_by_test_id("change-staffer-button").click()
+                chooser.wait_for(state="visible")
+                try:
+                    frame.get_by_text("Trevor", exact=True).click(timeout=3500)
+                    chooser.wait_for(state="hidden", timeout=4000)
+                    break
+                except PWTimeout:
+                    if not chooser.is_visible():
+                        raise
+                    # Reopen the public widget without choosing a booking.
+                    page.reload(wait_until="domcontentloaded", timeout=60000)
+                    page.get_by_role("button", name="Book Hair Cut", exact=True).click()
+                    widget.wait_for(state="visible")
+            else:
+                raise ValueError("Could not select Trevor on any checked date")
             selected = settle(frame)
             # Changing staff can change the date; explicitly reselect the target.
             if selected["selected_date"] != f"weekday-button-{target:%d-%m}":
