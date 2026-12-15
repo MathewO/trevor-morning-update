@@ -202,7 +202,9 @@ def check(target, diagnostics):
         page.set_default_timeout(25000)
         frame = None
         try:
-            page.goto(URL, wait_until="domcontentloaded", timeout=60000)
+            response = page.goto(URL, wait_until="domcontentloaded", timeout=60000)
+            if response and response.status in (403, 429):
+                raise PermissionError(f"Booksy returned HTTP {response.status}")
             # Cookiebot offers different privacy controls by region.
             decline = page.get_by_text(
                 re.compile(r"^\s*(Deny|Reject all|Do not sell or share my personal information)\s*$", re.I)
@@ -296,6 +298,8 @@ def check_day(target, diagnostics):
             time.sleep(5)
             times, detail = check(target, diagnostics / target.isoformat())
         return build_result(target, datetime.now(LONDON), "available" if times else "no_online_availability", times, detail)
+    except PermissionError:
+        raise
     except Exception as exc:
         # A failed day must not erase the other day or borrow its times.
         print(f"CHECK FAILED ({target}): {type(exc).__name__}: {exc}")
@@ -308,7 +312,18 @@ def main():
     parser.add_argument("--output", default="status.json")
     args = parser.parse_args()
     target = args.date or datetime.now(LONDON).date()
-    days = [check_day(target + timedelta(days=i), Path("diagnostics")) for i in range(2)]
+    days = []
+    denied = False
+    for i in range(2):
+        day = target + timedelta(days=i)
+        if not denied or day.weekday() not in WORKDAYS:
+            try:
+                days.append(check_day(day, Path("diagnostics")))
+                continue
+            except PermissionError as exc:
+                print(f"Stopping public checks: {exc}")
+                denied = True
+        days.append(build_result(day, datetime.now(LONDON), "error", detail="Access denied"))
     result = build_feed(target, datetime.now(LONDON), days)
     Path(args.output).write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(result["message"])
