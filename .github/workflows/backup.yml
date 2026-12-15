@@ -1,0 +1,35 @@
+name: Cloud availability backup
+run-name: Cloud backup (${{ inputs.timer || 'watchdog' }})
+on:
+  workflow_dispatch:
+    inputs:
+      timer:
+        type: choice
+        options:
+          - start
+          - trevor-15m
+          - trevor-12h
+        default: start
+  schedule:
+    - cron: '39 */4 * * *'
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  wake:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    environment: ${{ inputs.timer == 'trevor-15m' && 'trevor-15m' || inputs.timer == 'trevor-12h' && 'trevor-12h' || 'trevor-start' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Maintain one cloud timer and refresh stale results
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TIMER: ${{ inputs.timer }}
+        run: python3 cloud_timer.py
