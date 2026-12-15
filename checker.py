@@ -203,12 +203,16 @@ def check(target, diagnostics):
         frame = None
         try:
             page.goto(URL, wait_until="domcontentloaded", timeout=60000)
-            deny = page.get_by_role("button", name="Deny", exact=True)
+            # Cookiebot offers different privacy controls by region.
+            decline = page.get_by_text(
+                re.compile(r"^\s*(Deny|Reject all|Do not sell or share my personal information)\s*$", re.I)
+            ).filter(visible=True).first
             try:
-                deny.wait_for(state="visible", timeout=5000)
-                deny.click()
+                decline.click(timeout=7000)
             except PWTimeout:
                 pass
+            # Handle a late banner without accepting optional cookies.
+            page.add_locator_handler(decline, lambda button: button.click(timeout=5000), times=1)
             page.get_by_role("button", name="Book Hair Cut", exact=True).click()
             widget = page.locator('iframe[title="Booking widget"]')
             widget.wait_for(state="visible")
