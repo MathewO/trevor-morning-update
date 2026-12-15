@@ -255,8 +255,10 @@ def check(target, diagnostics):
             # Changing staff can change the date; explicitly reselect the target.
             if selected["selected_date"] != f"weekday-button-{target:%d-%m}":
                 day = frame.get_by_test_id(f"weekday-button-{target:%d-%m}")
-                if day.count() == 1 and not day.is_visible() and offset and target < alternate:
-                    frame.get_by_test_id("weekdays-control-prev").click()
+                if day.count() == 1 and offset and target < alternate:
+                    prev = frame.get_by_test_id("weekdays-control-prev")
+                    if prev.is_visible() and "disabled" not in (prev.get_attribute("class") or ""):
+                        prev.click()
                     time.sleep(1)
                 selected = select_date(frame, target)
             times = validate_snapshot(selected, target, require_staff=not selected["empty"])
