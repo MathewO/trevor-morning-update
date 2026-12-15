@@ -1,0 +1,40 @@
+name: Check a specific date
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: UK date (YYYY-MM-DD)
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  lookup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Read one day without changing the iPhone feed
+        env:
+          TARGET: ${{ inputs.date }}
+        run: |
+          python - <<'PY'
+          from checker import check_day
+          from datetime import date
+          from pathlib import Path
+          import os
+          result = check_day(date.fromisoformat(os.environ["TARGET"]), Path("diagnostics"))
+          print(result["message"])
+          print(result["detail"])
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              print(result["message"].replace("\n", "  \n"), file=f)
+          raise SystemExit(0 if result["ok"] else 1)
+          PY
